@@ -17,20 +17,8 @@
     {
       "method": "pool_reserves",
       "chain": "solana",
-      "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
-      "label": "SOL/USDC (Orca)"
-    },
-    {
-      "method": "pool_reserves",
-      "chain": "solana",
       "address": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
       "label": "cbBTC/USDC (Orca)"
-    },
-    {
-      "method": "pool_reserves",
-      "chain": "base",
-      "address": "0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59",
-      "label": "WETH/USDC (Aerodrome SlipStream)"
     },
     {
       "method": "pool_reserves",
@@ -53,26 +41,8 @@
     {
       "method": "pool_reserves",
       "chain": "bsc",
-      "address": "0x172fcd41e0913e95784454622d1c3724f546f849",
-      "label": "USDT/WBNB (PancakeSwap V3)"
-    },
-    {
-      "method": "pool_reserves",
-      "chain": "bsc",
       "address": "0x46cf1cf8c69595804ba91dfdd8d6b960c9b0a7c4",
       "label": "USDT/BTCB (PancakeSwap V3)"
-    },
-    {
-      "method": "pool_reserves",
-      "chain": "bsc",
-      "address": "0xf2688fb5b81049dfb7703ada5e770543770612c4",
-      "label": "USDC/WBNB (PancakeSwap V3)"
-    },
-    {
-      "method": "pool_reserves",
-      "chain": "bsc",
-      "address": "0x916f992df86795f24de6c268cfb9031fbb1155da",
-      "label": "UB/USDC (PancakeSwap V3)"
     },
     {
       "method": "pool_reserves",
@@ -102,7 +72,7 @@
       "method": "pool_reserves",
       "chain": "arbitrum",
       "address": "0x5969efdde3cf5c0d9a88ae51e47d721096a97203",
-      "label": "WBTC/USD\u20ae0 (Uniswap V3)"
+      "label": "WBTC/USD₮0 (Uniswap V3)"
     },
     {
       "method": "pool_reserves",
@@ -228,13 +198,13 @@
       "method": "pool_reserves",
       "chain": "bsc",
       "address": "0x3df6eefb162ddbf18f8130d5b22124b51c3d986b",
-      "label": "WBNB/\u94f6\u884c\u9a6c\u65af (PancakeSwap V2)"
+      "label": "WBNB/银行马斯 (PancakeSwap V2)"
     },
     {
       "method": "pool_reserves",
       "chain": "bsc",
       "address": "0x4ca601950aaf7d89ac6fcbd3747be16e7e666c5e",
-      "label": "\u6c34\u74f6\u5ea7\ud83d\udc32/WBNB (PancakeSwap V2)"
+      "label": "水瓶座🐲/WBNB (PancakeSwap V2)"
     },
     {
       "method": "pool_reserves",
@@ -288,7 +258,7 @@
       "method": "pool_reserves",
       "chain": "arbitrum",
       "address": "0xac0ce0ccaacf4121b0e78fe094c67f24bf367f6a",
-      "label": "GENPL/USD\u20ae0 (SushiSwap)"
+      "label": "GENPL/USD₮0 (SushiSwap)"
     },
     {
       "method": "pool_reserves",

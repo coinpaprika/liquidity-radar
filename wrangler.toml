@@ -54,9 +54,7 @@ MIGRATION_MIN_USD = "5000"
 
 # Cold-start stream watchlist size per chain. Used only until the scanner has
 # discovered enough candidates to fill the rug-scored rotate-and-pin selection.
-# The free keyless reserve stream allows 3 connections per IP (probed live), 25
-# subs each, so ~74 pools is the free ceiling; 37/chain packs into exactly 3
-# connections. Bump only with an enterprise key that lifts the stream limit.
+# 25 pools fit on one connection, so 37 per chain packs into 3 connections.
 POOLS_PER_CHAIN = "37"
 
 # Candidate discovery (tier 1): every SCAN_INTERVAL_SECONDS the DO cursor-pages
@@ -68,10 +66,11 @@ POOLS_PER_CHAIN = "37"
 # top-scored pools fill the reserve-stream rotation. (Rising/draining are read from
 # the live stream, not from REST liquidity_usd, which is too stale per probe.)
 # SCAN_PAGES = cursor hops per chain per cycle x 100 pools (deeper = bigger
-# discovery universe). With the enterprise key the REST burst limit is gone, so on
-# a paid Workers plan we scan deep; on the free tier keep this ~4-6.
-SCAN_PAGES = "15"
-SCAN_INTERVAL_SECONDS = "60"
+# discovery universe). The defaults below suit a free key. On a paid DexPaprika
+# plan and a paid Workers plan, 15 pages every 60 seconds with ENRICH_POOLS = 24
+# finds fresh pools much sooner.
+SCAN_PAGES = "2"
+SCAN_INTERVAL_SECONDS = "1800"
 
 # Enrichment (tier 1b, KEY-GATED booster, no effect without DEXPAPRIKA_API_KEY):
 # each scan cycle, deep-probe the top ENRICH_POOLS rug-scored candidates via
@@ -80,7 +79,7 @@ SCAN_INTERVAL_SECONDS = "60"
 # stream (a wide REST pre-filter the rotation can't reach alone). Bounded so it
 # never starves the alarm. Set "0" to disable; raise it on a paid Workers plan
 # (more subrequest headroom) for wider REST coverage.
-ENRICH_POOLS = "24"
+ENRICH_POOLS = "6"
 
 # Proactively recycle the reserve-stream connections this often. A single wedged
 # connection among several healthy ones keeps the global silence timer fresh and
@@ -88,18 +87,17 @@ ENRICH_POOLS = "24"
 # (reconnect is seamless; the metric does not drop). Default 600s.
 STREAM_MAX_AGE_SECONDS = "600"
 
-# Run the reserve stream keyless on Cloudflare Workers (free 3-connection tier,
-# ~75 pools) while the scanner keeps the full key. Set "0" when running
-# elsewhere to send the key on the stream too (7 connections, ~175 pools).
-STREAM_KEYLESS = "1"
+# "1" sends no key on the stream. The reserve stream needs a key, so leave this
+# at "0" unless you are testing the error path.
+STREAM_KEYLESS = "0"
 
-# OPTIONAL Pro/Enterprise API key. NOT set here (it's a secret); provide it with
+# API key. NOT set here (it's a secret); a free one from
+# https://console.dexpaprika.com is enough. Provide it with
 #   npx wrangler secret put DEXPAPRIKA_API_KEY
-# (local dev: put DEXPAPRIKA_API_KEY=... in a gitignored .dev.vars). When set:
-#   - the reserve stream sends it as the bare Authorization header, lifting the
-#     per-IP cap from 3 to 7 connections (~175 pools), and watchlist defaults
-#     scale up;
-#   - the REST scanner switches to api-pro.dexpaprika.com (key removes the burst
-#     limit, so it scans ~12 pages/chain instead of 4). If api-pro ever
-#     answers 401/403, the scan falls back to the free host automatically.
-# No key = the free tier, unchanged.
+# (local dev: put DEXPAPRIKA_API_KEY=... in a gitignored .dev.vars).
+# On a Pro plan also set the paid streaming host:
+# DEXPAPRIKA_STREAM_URL = "https://streaming-pro.dexpaprika.com"
+#
+# Every reserve event and every REST call costs one credit. If your quota runs
+# out early, lower SCAN_PAGES and ENRICH_POOLS and raise SCAN_INTERVAL_SECONDS:
+# https://docs.dexpaprika.com/knowledge-base/credit-usage

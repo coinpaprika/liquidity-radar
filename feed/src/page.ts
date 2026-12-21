@@ -169,8 +169,8 @@ export const LANDING_HTML = `<!doctype html>
   <div class="stats" id="stats"></div>
 
   <section class="hyp" aria-label="How LiquidityRadar gets its data">
-    <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#00ff88"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg> Built on free, public DexPaprika data</h3>
-    <div class="q">No private endpoints, no special access, no API key. Everything you see here runs on the same public data any developer can call today, from two free, keyless DexPaprika endpoints.</div>
+    <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#00ff88"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg> Built on public DexPaprika data</h3>
+    <div class="q">Everything you see here runs on two public DexPaprika endpoints that any developer can call with a free API key.</div>
     <div class="nums" style="font-style:normal">
       <span>
         <code style="font-family:var(--mono);color:var(--green);font-size:.95em">POST streaming.dexpaprika.com/sse/reserves</code>
@@ -201,7 +201,7 @@ export const LANDING_HTML = `<!doctype html>
 <path d="M747.814 116.682V34.3182H765.239V70.6337H766.324L795.979 34.3182H816.861L786.283 71.1968L817.222 116.682H796.381L773.809 82.8194L765.239 93.2758V116.682H747.814Z" fill="#00FF75"/>
 <path d="M839.004 116.682H820.336L848.782 34.3182H871.234L899.639 116.682H880.971L860.329 53.1396H859.683L839.004 116.682ZM837.836 84.3074H881.936V97.9005H837.836V84.3074Z" fill="#00FF75"/>
 <path d="M6.86692 120.114C6.86692 133.381 17.6274 144.136 30.9011 144.136H49.7852V151H30.9011L29.3118 150.96C12.9842 150.133 0 136.639 0 120.114V106.386H6.86692V120.114ZM151.072 120.114C151.072 137.172 137.237 151 120.171 151H104.721V144.136H120.171C133.445 144.136 144.205 133.381 144.205 120.114V106.386H151.072V120.114ZM49.7852 6.86364H30.9011C17.6274 6.86364 6.86692 17.619 6.86692 30.8864V51.4773H0V30.8864C0 14.3611 12.9842 0.867025 29.3118 0.0402168L30.9011 0H49.7852V6.86364ZM120.171 0C137.237 0 151.072 13.8283 151.072 30.8864V51.4773H144.205V30.8864C144.205 17.619 133.445 6.86364 120.171 6.86364H104.721V0H120.171Z" fill="white"/>
-</svg></a><div style="margin-top:9px">Free real-time DEX data, no API key. Drains are confirmed before they post, so the feed never cries wolf.</div></footer>
+</svg></a><div style="margin-top:9px">Drains are confirmed before they post, so the feed never cries wolf.</div></footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);

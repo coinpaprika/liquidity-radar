@@ -30,7 +30,7 @@ export { validateRadarConfig } from "./config.js";
 export interface RadarConfig extends Partial<DetectConfig> {
   watch: WatchEntry[];
   baseUrl?: string;
-  /** Optional DexPaprika API key; lifts the stream limit from 3 to 7 connections. */
+  /** DexPaprika API key. The reserve stream needs one; a free key is enough. */
   apiKey?: string;
 }
 

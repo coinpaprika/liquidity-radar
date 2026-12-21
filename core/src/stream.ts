@@ -11,10 +11,8 @@ import type {
 export const DEFAULT_BASE_URL = "https://streaming.dexpaprika.com";
 
 /**
- * Server-side caps: 25 subscriptions per POST connection, and on the free
- * keyless tier 3 concurrent connections per IP (probed live 2026-06-19; the 4th
- * onward gets 429 "stream limit exceeded"). So one IP streams ~75 pools free;
- * an enterprise key raises the connection limit, or shard across IPs.
+ * Server-side cap: 25 subscriptions per POST connection. Concurrent connections
+ * are capped per plan: https://docs.dexpaprika.com/knowledge-base/rate-limits
  */
 export const MAX_SUBSCRIPTIONS_PER_CONNECTION = 25;
 
@@ -46,9 +44,8 @@ export interface StreamOptions {
   baseUrl?: string;
   signal?: AbortSignal;
   /**
-   * Optional DexPaprika API key, sent as the `Authorization` header, the key
-   * on its own. Lifts the per-IP stream limit from 3 concurrent connections
-   * to 7. Without it, the free keyless tier is used.
+   * DexPaprika API key, sent as the `Authorization` header, the key on its
+   * own. The reserve stream answers 403 without one; a free key is enough.
    */
   apiKey?: string;
   /** Transient connection errors; the stream retries with backoff after each. */

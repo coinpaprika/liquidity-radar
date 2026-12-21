@@ -56,7 +56,8 @@ export interface Env extends SinkEnv {
   SCAN_PAGES?: string; // pools/search pages (cursor hops) scanned per chain each cycle (100 pools/page)
   SCAN_INTERVAL_SECONDS?: string; // liquidity scan cadence (default 60; liquidity_usd refreshes ~20-30s)
   ENRICH_POOLS?: string; // key-gated: top-N candidates to deep-probe via getPoolDetails (default 24, 0 = off)
-  DEXPAPRIKA_API_KEY?: string; // optional Pro/Enterprise key: lifts the stream cap 3->7 connections
+  DEXPAPRIKA_API_KEY?: string; // needed by the reserve stream; a free key is enough
+  DEXPAPRIKA_STREAM_URL?: string; // Pro plans: https://streaming-pro.dexpaprika.com
   STREAM_MAX_AGE_SECONDS?: string; // proactively recycle the subscription this often (default 600)
   STREAM_KEYLESS?: string; // "1": don't send the key on the STREAM (scanner still keyed); see wrangler.toml
 }
@@ -590,6 +591,8 @@ export class RadarDO {
 
   private async activeConfig(): Promise<RadarConfig> {
     const config = await this.watchConfig();
+    const baseUrl = this.env.DEXPAPRIKA_STREAM_URL?.trim();
+    if (baseUrl) config.baseUrl = baseUrl;
     const held = await this.quarantinedSet();
     if (!held.size) return config;
     const watch = config.watch.filter((w) => !held.has(w.address.toLowerCase()));

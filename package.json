@@ -1,7 +1,7 @@
 {
   "name": "liquidity-radar",
   "version": "0.1.0",
-  "description": "Open-source real-time DEX liquidity-drain detector, built on the free DexPaprika Reserve Stream API (no key, no KYC).",
+  "description": "Open-source real-time DEX liquidity-drain detector, built on the DexPaprika Reserve Stream API (free key).",
   "type": "module",
   "license": "MIT",
   "repository": {
