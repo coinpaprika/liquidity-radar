@@ -157,7 +157,9 @@ One file, `watchlist.json`. Forking is editing it.
 ## What this costs to run
 
 - **Data:** a free DexPaprika key has a credit quota, and each reserve event or
-  REST call takes one credit. Plans and current quotas are on the
+  REST call takes one credit. A feed that runs around the clock can use up a
+  free quota before the month ends, so check your usage in the
+  [console](https://console.dexpaprika.com). Plans and current quotas are on the
   [pricing page](https://dexpaprika.com/api/pricing).
 - **The 24/7 feed:** fits Cloudflare's free plan with thin headroom; the
   $5/month Workers Paid plan is the comfortable choice. The shipped scan

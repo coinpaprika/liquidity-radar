@@ -87,6 +87,10 @@ ENRICH_POOLS = "6"
 # (reconnect is seamless; the metric does not drop). Default 600s.
 STREAM_MAX_AGE_SECONDS = "600"
 
+# Pools streamed at once. Every reserve event costs one credit, so this is the
+# main cost setting. 175 needs a paid plan.
+STREAM_POOLS = "25"
+
 # "1" sends no key on the stream. The reserve stream needs a key, so leave this
 # at "0" unless you are testing the error path.
 STREAM_KEYLESS = "0"
@@ -99,5 +103,5 @@ STREAM_KEYLESS = "0"
 # DEXPAPRIKA_STREAM_URL = "https://streaming-pro.dexpaprika.com"
 #
 # Every reserve event and every REST call costs one credit. If your quota runs
-# out early, lower SCAN_PAGES and ENRICH_POOLS and raise SCAN_INTERVAL_SECONDS:
+# out early, lower STREAM_POOLS, SCAN_PAGES and ENRICH_POOLS and raise SCAN_INTERVAL_SECONDS:
 # https://docs.dexpaprika.com/knowledge-base/credit-usage

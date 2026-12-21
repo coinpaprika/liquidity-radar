@@ -1,6 +1,7 @@
 import { test, mock } from "node:test";
 import assert from "node:assert/strict";
 import worker, { RadarDO } from "../../feed/src/index.js";
+import { restHosts } from "../../feed/src/hosts.js";
 import type { Alert } from "../src/types.js";
 
 // Durable Object storage stand-in: one Map shared by every instance built on
@@ -140,4 +141,11 @@ test("a quarantine expires, so a pool is not sidelined forever", async () => {
   } finally {
     now.mock.restore();
   }
+});
+
+test("a key goes with both REST hosts, so a free key still works after the api-pro refusal", () => {
+  const hosts = restHosts("k");
+  assert.deepEqual(hosts.map(([base]) => base), ["https://api-pro.dexpaprika.com", "https://api.dexpaprika.com"]);
+  assert.ok(hosts.every(([, headers]) => headers.authorization === "k"));
+  assert.deepEqual(restHosts(), [["https://api.dexpaprika.com", { accept: "application/json" }]]);
 });
