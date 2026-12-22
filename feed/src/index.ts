@@ -38,6 +38,7 @@ import { isLive, postAlert, type SinkEnv } from "./webhook.js";
 import { pathSegment, redact } from "./safe.js";
 import { LANDING_HTML } from "./page.js";
 import { RADAR_HTML } from "./radar.js";
+import { restHosts } from "./hosts.js";
 import bundledWatchlist from "../../watchlist.json";
 
 export interface Env extends SinkEnv {
@@ -56,8 +57,10 @@ export interface Env extends SinkEnv {
   SCAN_PAGES?: string; // pools/search pages (cursor hops) scanned per chain each cycle (100 pools/page)
   SCAN_INTERVAL_SECONDS?: string; // liquidity scan cadence (default 60; liquidity_usd refreshes ~20-30s)
   ENRICH_POOLS?: string; // key-gated: top-N candidates to deep-probe via getPoolDetails (default 24, 0 = off)
-  DEXPAPRIKA_API_KEY?: string; // optional Pro/Enterprise key: lifts the stream cap 3->7 connections
+  DEXPAPRIKA_API_KEY?: string; // needed by the reserve stream; a free key is enough
+  DEXPAPRIKA_STREAM_URL?: string; // Pro plans: https://streaming-pro.dexpaprika.com
   STREAM_MAX_AGE_SECONDS?: string; // proactively recycle the subscription this often (default 600)
+  STREAM_POOLS?: string; // pools streamed at once (each reserve event costs one credit)
   STREAM_KEYLESS?: string; // "1": don't send the key on the STREAM (scanner still keyed); see wrangler.toml
 }
 
@@ -542,7 +545,7 @@ export class RadarDO {
     return this.env.STREAM_KEYLESS === "1" ? undefined : this.apiKey();
   }
   private streamTargets(): number {
-    return this.streamKey() ? STREAM_TARGETS_KEYED : STREAM_TARGETS;
+    return envInt(this.env.STREAM_POOLS, this.streamKey() ? STREAM_TARGETS_KEYED : STREAM_TARGETS);
   }
 
   // Stream targets, in priority order:
@@ -590,6 +593,8 @@ export class RadarDO {
 
   private async activeConfig(): Promise<RadarConfig> {
     const config = await this.watchConfig();
+    const baseUrl = this.env.DEXPAPRIKA_STREAM_URL?.trim();
+    if (baseUrl) config.baseUrl = baseUrl;
     const held = await this.quarantinedSet();
     if (!held.size) return config;
     const watch = config.watch.filter((w) => !held.has(w.address.toLowerCase()));
@@ -684,7 +689,7 @@ export class RadarDO {
     // Keyed: scan the pro REST host; if it ever answers 401/403, fall back to
     // the free host mid-scan so discovery never breaks.
     let base = key ? "https://api-pro.dexpaprika.com" : "https://api.dexpaprika.com";
-    let headers: Record<string, string> = key
+    const headers: Record<string, string> = key
       ? { accept: "application/json", authorization: key }
       : { accept: "application/json" };
     let usingPro = !!key;
@@ -708,8 +713,7 @@ export class RadarDO {
         }
         if (usingPro && (r.status === 401 || r.status === 403)) {
           this.note(`api-pro answered ${r.status}; scanning the free host`);
-          base = "https://api.dexpaprika.com";
-          headers = { accept: "application/json" };
+          base = "https://api.dexpaprika.com"; // a free key belongs here, so keep sending it
           usingPro = false; // flips off, so this branch can't loop
           continue; // retry the same page on the free host
         }
@@ -918,12 +922,7 @@ export class RadarDO {
   private async fetchPoolDetail(chain: string, id: string, key?: string): Promise<any | null> {
     const seg = pathSegment(id);
     if (!seg) return null;
-    const hosts: [string, Record<string, string>][] = key
-      ? [
-          ["https://api-pro.dexpaprika.com", { accept: "application/json", authorization: key }],
-          ["https://api.dexpaprika.com", { accept: "application/json" }],
-        ]
-      : [["https://api.dexpaprika.com", { accept: "application/json" }]];
+    const hosts = restHosts(key);
     for (const [base, headers] of hosts) {
       try {
         const r = await fetch(`${base}/networks/${chain}/pools/${seg}`, {
@@ -1120,8 +1119,12 @@ export class RadarDO {
       for (let page = 0; page < 2 && kept < perChain; page++) {
         let j: { results?: any[]; next_cursor?: string; has_next_page?: boolean };
         try {
-          const url = `https://api.dexpaprika.com/networks/${chain}/pools/search?limit=100` + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : "");
-          const r = await fetch(url, { headers: { accept: "application/json" } });
+          const path = `/networks/${chain}/pools/search?limit=100` + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : "");
+          let r!: Response;
+          for (const [base, headers] of restHosts(this.apiKey())) {
+            r = await fetch(base + path, { headers });
+            if (r.status !== 401 && r.status !== 403) break;
+          }
           if (!r.ok) {
             this.note(`watchlist refresh ${chain} p${page}: HTTP ${r.status}`);
             break;
@@ -1326,9 +1329,7 @@ export class RadarDO {
     const seg = pathSegment(token);
     if (!seg) return null;
     const key = this.apiKey();
-    const hosts: [string, Record<string, string>][] = key
-      ? [["https://api-pro.dexpaprika.com", { accept: "application/json", authorization: key }], ["https://api.dexpaprika.com", { accept: "application/json" }]]
-      : [["https://api.dexpaprika.com", { accept: "application/json" }]];
+    const hosts = restHosts(key);
     for (const [base, headers] of hosts) {
       try {
         const r = await fetch(`${base}/networks/${chain}/tokens/${seg}`, { headers, signal: AbortSignal.timeout(CLASSIFY_TIMEOUT_MS) });
@@ -1457,8 +1458,8 @@ export class RadarDO {
     const live = isLive(this.env);
     const mode = live ? "live, sending drains to webhook" : "watch-only (no WEBHOOK_URL)";
     const keyMode = this.apiKey()
-      ? `Pro key: scanner keyed${this.streamKey() ? ", stream keyed (cap 7)" : ", stream keyless (cap 3)"}`
-      : "free tier (stream cap 3 connections)";
+      ? `API key set: scanner keyed${this.streamKey() ? ", stream keyed" : ", stream keyless"}`
+      : "no API key: the reserve stream needs one";
     const lastEvent = this.lastEventMs > 0 ? `${Math.round((now - this.lastEventMs) / 1000)}s ago` : "none yet";
     const lastRaw = this.lastRawMsgMs > 0 ? `${Math.round((now - this.lastRawMsgMs) / 1000)}s ago` : "none yet";
     const lastScan = this.lastScanMs > 0 ? `${Math.round((now - this.lastScanMs) / 1000)}s ago` : "not yet";

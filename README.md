@@ -13,16 +13,18 @@ the block it happens, not 30 seconds later when the money is already gone.
 On its first night running, it caught a fresh Base pool draining **-97.3%
 ($67k) in a single block**. That's the kind of event it exists for.
 
-Built on the [DexPaprika](https://dexpaprika.com) Reserve Stream API. **No API
-key. No KYC. Free.** Forking it is editing one JSON file and running one
-deploy command; the whole stack is a single Worker on a free, keyless stream.
+Built on the [DexPaprika](https://dexpaprika.com) Reserve Stream API. It needs
+an API key, and a free one from [console.dexpaprika.com](https://console.dexpaprika.com)
+is enough to run it. Forking is editing one JSON file and running one deploy
+command.
 
 ## See it work in 5 seconds
 
-No install, no signup. Paste this and watch reserves stream live:
+Paste this with your key and watch reserves stream live:
 
 ```bash
-curl -N "https://streaming.dexpaprika.com/sse/reserves?method=token_reserves&chain=ethereum&address=0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+export DEXPAPRIKA_API_KEY=your_key
+curl -N -H "Authorization: $DEXPAPRIKA_API_KEY" "https://streaming.dexpaprika.com/sse/reserves?method=token_reserves&chain=ethereum&address=0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
 ```
 
 Those are live WETH reserve changes, block by block, with USD deltas already
@@ -31,8 +33,8 @@ out of this pool."
 
 ## Run it in your terminal
 
-Needs Node 18+. Three commands, no config. It ships with a curated watchlist
-of 58 pools across 6 chains:
+Needs Node 18+ and the key from above in `DEXPAPRIKA_API_KEY`. It ships with a
+watchlist of 44 pools across 6 chains:
 
 ```bash
 git clone https://github.com/coinpaprika/liquidity-radar
@@ -42,7 +44,7 @@ npm run radar
 
 ```
 LiquidityRadar (live)
-  data: DexPaprika reserve stream (free, no key): dexpaprika.com
+  data: DexPaprika reserve stream: dexpaprika.com
   alerting on moves ≥ $10.0K and ≥ 20.0% of reserve
   …
 2026-06-10T23:27:00.000Z
@@ -58,6 +60,12 @@ start within a minute or two):
 ```bash
 npm run radar -- --verbose --min 1000 --pct 0.005   # every tick, and watch them turn into alerts
 ```
+
+Every reserve event costs one credit, and the CLI prints a running count. Busy
+pools cost far more than quiet ones: one USDT/WBNB pool sent 49 events in 55
+seconds while most small pools sent none. See
+[credit usage](https://docs.dexpaprika.com/knowledge-base/credit-usage) before
+you add large pools or leave it running.
 
 At demo thresholds the same pool can re-alert every block it oscillates; the
 CLI deliberately has no cooldown (the deployable feed below has one).
@@ -84,6 +92,7 @@ git clone https://github.com/<you>/liquidity-radar   # your fork
 cd liquidity-radar
 npx wrangler login        # opens a browser; in Codespaces/CI set CLOUDFLARE_API_TOKEN instead
 # edit watchlist.json
+npx wrangler secret put DEXPAPRIKA_API_KEY   # the free key from console.dexpaprika.com
 npx wrangler deploy
 ```
 
@@ -147,26 +156,29 @@ One file, `watchlist.json`. Forking is editing it.
 
 ## What this costs to run
 
-- **CLI:** nothing. The [DexPaprika API](https://dexpaprika.com) is free,
-  keyless, no signup, generous limits (25 subscriptions per connection,
-  10 streams per IP).
+- **Data:** a free DexPaprika key has a credit quota, and each reserve event or
+  REST call takes one credit. A feed that runs around the clock can use up a
+  free quota before the month ends, so check your usage in the
+  [console](https://console.dexpaprika.com). Plans and current quotas are on the
+  [pricing page](https://dexpaprika.com/api/pricing).
 - **The 24/7 feed:** fits Cloudflare's free plan with thin headroom; the
-  $5/month Workers Paid plan is the comfortable choice. Watchlist size
-  doesn't change the cost.
+  $5/month Workers Paid plan is the comfortable choice. The shipped scan
+  settings are slow on purpose, to spare a free key; `wrangler.toml` explains
+  how to speed them up.
 
 ## Built on DexPaprika
 
-LiquidityRadar runs entirely on free, public, keyless DexPaprika data. Live
+LiquidityRadar runs on public DexPaprika data. Live
 reserves come from the Reserve Stream, a single SSE connection
 (`POST streaming.dexpaprika.com/sse/reserves`) that multiplexes every watched
 pool, so a drain shows up the block it happens. Pool discovery uses the REST API
 (`GET /networks/{chain}/pools/search`) to pick which pools are worth watching.
 That's the whole stack: those two calls plus one Cloudflare Worker and a Durable
-Object you deploy with a single command. No backend to run, no key to wait for.
+Object you deploy with a single command.
 The same stream feeds price tickers, arbitrage bots, alert systems, whatever you
 want to build.
 
-Every number this radar shows comes from the free DexPaprika data layer:
+Every number this radar shows comes from DexPaprika:
 
 - [dexpaprika.com](https://dexpaprika.com): real-time DEX data, 35 chains
 - [Streaming docs](https://docs.dexpaprika.com): the Reserve Stream API

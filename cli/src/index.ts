@@ -60,7 +60,12 @@ Options:
   --verbose, -v  print every reserve tick, not just alerts
   --help, -h     show this help
 
-Data: DexPaprika reserve stream (free, no key, no KYC): dexpaprika.com
+Environment:
+  DEXPAPRIKA_API_KEY   required; a free key from https://console.dexpaprika.com
+  DEXPAPRIKA_STREAM_URL  set to https://streaming-pro.dexpaprika.com on a Pro plan
+
+Data: DexPaprika reserve stream. Every reserve event costs one credit:
+https://docs.dexpaprika.com/knowledge-base/credit-usage
 The shipped watchlist.json alerts at \$10k and 20% of reserve; big pools
 rarely move that much in a block. To watch it work right away:
   liquidity-radar watchlist.json --verbose --min 1000 --pct 0.005`);
@@ -84,6 +89,16 @@ function loadConfig(file: string): RadarConfig {
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   const config = loadConfig(args.file);
+  const apiKey = process.env.DEXPAPRIKA_API_KEY?.trim();
+  if (!apiKey) {
+    fail(
+      "the reserve stream needs an API key. Get a free one at https://console.dexpaprika.com, then:\n" +
+        "  export DEXPAPRIKA_API_KEY=your_key",
+    );
+  }
+  config.apiKey = apiKey;
+  const streamUrl = process.env.DEXPAPRIKA_STREAM_URL?.trim();
+  if (streamUrl) config.baseUrl = streamUrl;
 
   if (args.min !== undefined) config.minUsd = args.min;
   if (args.pct !== undefined) config.pctThreshold = args.pct;
@@ -91,7 +106,7 @@ async function main(): Promise<void> {
   const pctThreshold = config.pctThreshold ?? 0.1;
 
   console.log("LiquidityRadar (live)");
-  console.log("  data: DexPaprika reserve stream (free, no key): dexpaprika.com");
+  console.log("  data: DexPaprika reserve stream: dexpaprika.com");
   console.log(
     `  alerting on moves ≥ ${usd(minUsd)} and ≥ ${(pctThreshold * 100).toFixed(1)}% of reserve`,
   );
@@ -145,7 +160,7 @@ async function main(): Promise<void> {
   const heartbeat = args.verbose
     ? undefined
     : setInterval(() => {
-        console.log(`… still connected · ${events} reserve events seen · ${alerts} alerts`);
+        console.log(`… still connected · ${events} reserve events (1 credit each) · ${alerts} alerts`);
       }, 60_000);
   heartbeat?.unref?.();
 
